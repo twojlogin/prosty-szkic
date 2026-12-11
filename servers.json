@@ -5,7 +5,7 @@
       "host": "jowisz.pirc.pl",
       "port": 6667,
       "ssl": false,
-      "channels": ["#muzyka2"],
+      "channels": [],
       "notes": "Polski IRC"
     },
     "libera": {
@@ -13,7 +13,7 @@
       "host": "irc.libera.chat",
       "port": 6697,
       "ssl": true,
-      "channels": ["#test"],
+      "channels": [],
       "notes": "Duża sieć międzynarodowa"
     },
     "oftc": {
@@ -21,7 +21,7 @@
       "host": "irc.oftc.net",
       "port": 6697,
       "ssl": true,
-      "channels": ["#test"],
+      "channels": [],
       "notes": "Open and Free Technology Community"
     },
     "local": {
@@ -29,7 +29,7 @@
       "host": "127.0.0.1",
       "port": 6667,
       "ssl": false,
-      "channels": ["#test"],
+      "channels": [],
       "notes": "Do testów lokalnych"
     }
   }

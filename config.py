@@ -38,9 +38,13 @@ _preset = SERVER_PRESETS.get(SERVER_PRESET, {})
 IRC_SERVER = os.getenv("IRC_SERVER", "").strip() or _preset.get("host", "irc.pirc.pl")
 IRC_PORT = int(os.getenv("IRC_PORT", str(_preset.get("port", 6667))))
 IRC_SSL = _env_bool("IRC_SSL", bool(_preset.get("ssl", False)))
-IRC_NICK = os.getenv("IRC_NICK", "CzadBot").strip() or "CzadBot"
-IRC_REALNAME = os.getenv("IRC_REALNAME", "CzadBot").strip() or "CzadBot"
-IRC_CHANNELS = [c.strip() for c in os.getenv("IRC_CHANNELS", ",".join(_preset.get("channels", ["#test"]))).split(",") if c.strip()]
+IRC_NICK = os.getenv("IRC_NICK", "irc-szkic").strip() or "irc-szkic"
+IRC_REALNAME = os.getenv("IRC_REALNAME", "irc-szkic").strip() or "irc-szkic"
+_channels_raw = os.getenv("IRC_CHANNELS")
+if _channels_raw is None:
+    IRC_CHANNELS = [c.strip() for c in _preset.get("channels", []) if c.strip()]
+else:
+    IRC_CHANNELS = [c.strip() for c in _channels_raw.split(",") if c.strip()]
 IRC_PASSWORD = os.getenv("IRC_PASSWORD", "").strip()
 
 CMD_PREFIX = os.getenv("CMD_PREFIX", "!").strip() or "!"

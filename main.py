@@ -10,14 +10,14 @@ from commands import handle_message
 
 def parse_args():
     p = argparse.ArgumentParser(
-        description="CzadBot - prosty bot IRC (eggdrop-style), darmowe komendy: !pogoda !wiki !crypto !news !yt"
+        description="irc-szkic - prosty klient IRC, komendy: !ping !help !wiki !seen !tell"
     )
     p.add_argument("--server", help="Nazwa presetu z servers.json (np. pirc, libera, local)")
     p.add_argument("--host", help="Adres serwera IRC (ręcznie)")
     p.add_argument("--port", type=int, help="Port IRC")
     p.add_argument("--ssl", action="store_true", help="Użyj SSL")
     p.add_argument("--no-ssl", action="store_true", help="Wyłącz SSL")
-    p.add_argument("--nick", help="Nick bota")
+    p.add_argument("--nick", help="Nick")
     p.add_argument("--channel", action="append", help="Kanał (można podać wiele razy), np. --channel #test")
     p.add_argument("--list-servers", action="store_true", help="Pokaż listę serwerów z servers.json i wyjdź")
     return p.parse_args()
@@ -30,7 +30,7 @@ def main():
         level=getattr(logging, config.LOG_LEVEL, logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
-    log = logging.getLogger("czadbot")
+    log = logging.getLogger("irc-szkic")
 
     if args.list_servers:
         presets = config.SERVER_PRESETS
@@ -42,7 +42,7 @@ def main():
             print(f"  - {k}: {v.get('name','')}  {v.get('host')}:{v.get('port')} ssl={v.get('ssl')}  kanały={v.get('channels')}")
         print("\nUżycie:")
         print("  python main.py --server pirc")
-        print("  python main.py --host irc.pirc.pl --port 6667 --channel '#test' --nick MojBot")
+        print("  python main.py --host irc.pirc.pl --port 6667 --channel '#test' --nick MojNick")
         return 0
 
     # bazowo z config (env + preset)
@@ -77,12 +77,12 @@ def main():
         if not c.startswith("#"):
             c = "#" + c
         norm_channels.append(c)
-    channels = norm_channels or ["#test"]
+    channels = norm_channels or []
 
-    log.info("=== CzadBot v2 (IRC) ===")
+    log.info("=== irc-szkic (IRC) ===")
     log.info("Serwer: %s:%s ssl=%s", host, port, use_ssl)
     log.info("Nick: %s", nick)
-    log.info("Kanały: %s", ", ".join(channels))
+    log.info("Kanały: %s", ", ".join(channels) if channels else "(brak)")
     log.info("Prefix komend: %s", config.CMD_PREFIX)
 
     def on_message(nick_from: str, target: str, message: str, reply_to: str):
