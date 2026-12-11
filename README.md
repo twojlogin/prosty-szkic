@@ -46,10 +46,22 @@ python3 main.py --server local --nick TestNick
 - `OWNER_NICKS` (admin)
 - `MAX_REPLY_LINES`, `MAX_REPLY_CHARS`
 
-## Stan / uwagi (uczciwie)
-- Projekt został uproszczony do minimum, ale **pierwsza wersja miała błąd parsowania PRIVMSG** przez co nie odpowiadał na komendy.
-- Błąd wyszedł dopiero po teście end-to-end (mock serwer IRC), nie po samym przeglądzie kodu.
-- Wniosek: „przejrzałem kod” albo „skomplikowało się” nie znaczy „działa”. Liczy się test zachowania.
-- Potem dopięto watchdog PING/PONG i prostszą obsługę kolizji nicka, ale nadal mogą zostać braki (np. SASL/NickServ, pełna obsługa IRC).
+## Błędy / braki
+### Naprawione
+- zły parsing `PRIVMSG` — bot nie odpowiadał na komendy
+- brak watchdoga PING/PONG (martwe połączenie mogło wisieć)
+- słaba obsługa kolizji nicka
+- `!join/!part` nie aktualizowały listy kanałów
+- brak limitu bufora odbioru
+- możliwość odpalenia wielu instancji `main.py`
+- README opisywał stan niezgodny z kodem
+
+### Nadal obecne / niepotwierdzone
+- flood protection może uciszyć normalną odpowiedź
+- brak SASL/NickServ
+- niepełna obsługa IRC (KICK/MODE/ERROR/itd.)
+- brak potwierdzenia pełnego działania na prawdziwym PIRC (sprawdzone tylko połączenie/JOIN)
+
+## Uwagi
+- „Przejrzane” nie znaczy „działa”. Liczy się sprawdzenie zachowania.
 - Pliki testów zostały usunięte na życzenie. Brak testów = brak automatycznego sprawdzania po zmianach.
-- Uczciwie o testach: testy mają sens tylko gdy sprawdzają realne zachowanie (prawdziwy scenariusz/protokół). Same „zielone testy” lokalnie nic nie znaczą, jeśli nie pokrywają tego, co ma działać naprawdę.

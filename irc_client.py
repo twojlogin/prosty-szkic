@@ -73,9 +73,9 @@ class IRCClient:
         max_len = config.MAX_REPLY_CHARS
         if len(text) > max_len:
             text = text[: max_len - 3] + "..."
+        # antyflood: opóźnij zamiast gubić odpowiedź
         if not flood_protection.can_send(target):
-            logger.warning("Flood protection: pomijam wiadomość do %s", target)
-            return
+            time.sleep(self._send_delay)
         self._send(f"PRIVMSG {target} :{text}")
         flood_protection.record(target)
 
@@ -128,6 +128,16 @@ class IRCClient:
                     self.nick = f"{self.base_nick}{int(time.time()) % 1000}"
                 logger.warning("Nick zajęty, próbuję: %s", self.nick)
                 self._send(f"NICK {self.nick}")
+            # KICK: usuń kanał ze stanu
+            if " KICK " in line:
+                try:
+                    parts = line.split()
+                    kicked_channel = parts[2] if len(parts) > 2 else ""
+                    if kicked_channel.startswith("#"):
+                        self.channels = [c for c in self.channels if c.lower() != kicked_channel.lower()]
+                        logger.warning("Wyrzucono z %s", kicked_channel)
+                except Exception:
+                    pass
             return
 
         try:
