@@ -80,10 +80,7 @@ def main():
         use_ssl = config.IRC_SSL
 
     nick = args.nick or config.IRC_NICK
-    if args.server and not os_env_channels_override():
-        channels = preset.get("channels", config.IRC_CHANNELS)
-    else:
-        channels = config.IRC_CHANNELS
+    channels = list(config.IRC_CHANNELS)
 
     # normalizuj kanały
     norm_channels = []
@@ -121,12 +118,6 @@ def main():
     except KeyboardInterrupt:
         log.info("Zatrzymano.")
     return 0
-
-
-def os_env_channels_override() -> bool:
-    # jeśli user ustawił IRC_CHANNELS w env, nie nadpisuj presetem przy --server
-    import os
-    return bool(os.getenv("IRC_CHANNELS", "").strip())
 
 
 if __name__ == "__main__":
