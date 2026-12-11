@@ -52,3 +52,4 @@ python3 main.py --server local --nick TestNick
 - Wniosek: „przejrzałem kod” albo „skomplikowało się” nie znaczy „działa”. Liczy się test zachowania.
 - Potem dopięto watchdog PING/PONG i prostszą obsługę kolizji nicka, ale nadal mogą zostać braki (np. SASL/NickServ, pełna obsługa IRC).
 - Pliki testów zostały usunięte na życzenie. Brak testów = brak automatycznego sprawdzania po zmianach.
+- Uczciwie o testach: testy mają sens tylko gdy sprawdzają realne zachowanie (prawdziwy scenariusz/protokół). Same „zielone testy” lokalnie nic nie znaczą, jeśli nie pokrywają tego, co ma działać naprawdę.
