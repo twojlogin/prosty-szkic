@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-PIDFILE=".run/czadbot.pid"
+PIDFILE=".run/irc-szkic.pid"
 if [ ! -f "$PIDFILE" ]; then echo "[stop] Brak PID file."; exit 0; fi
 pid="$(cat "$PIDFILE")"
 if kill -0 "$pid" 2>/dev/null; then
