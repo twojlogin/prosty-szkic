@@ -50,4 +50,5 @@ python3 main.py --server local --nick TestNick
 - Projekt został uproszczony do minimum, ale **pierwsza wersja miała błąd parsowania PRIVMSG** przez co nie odpowiadał na komendy.
 - Błąd wyszedł dopiero po teście end-to-end (mock serwer IRC), nie po samym przeglądzie kodu.
 - Wniosek: „przejrzałem kod” albo „skomplikowało się” nie znaczy „działa”. Liczy się test zachowania.
-- Nawet po poprawce mogą zostać braki (np. watchdog PING/PONG, obsługa kolizji nicka, SASL).
+- Potem dopięto watchdog PING/PONG i prostszą obsługę kolizji nicka, ale nadal mogą zostać braki (np. SASL/NickServ, pełna obsługa IRC).
+- Pliki testów zostały usunięte na życzenie. Brak testów = brak automatycznego sprawdzania po zmianach.
