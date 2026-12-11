@@ -59,7 +59,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     arg = parts[1].strip() if len(parts) > 1 else ""
 
     if cmd in ("help", "pomoc", "komendy"):
-        replies.append("Komendy: !about | !wiki <hasło> | !seen <nick> | !tell <nick> <msg>")
+        replies.append("Komendy: !about | !wiki <hasło> | !ask <pytanie> | !seen <nick> | !tell <nick> <msg>")
         if is_owner(nick):
             replies.append("Admin: !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
         return {"replies": _limit_lines(replies), "actions": actions}
@@ -71,6 +71,13 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
 
     if cmd in ("wiki", "wikipedia"):
         replies.append(cmd_wiki(arg))
+        return {"replies": _limit_lines(replies), "actions": actions}
+
+    if cmd in ("ask", "asystent"):
+        if not arg:
+            replies.append("Użycie: !ask <pytanie>")
+        else:
+            replies.append("Brak podłączonego AI. To tylko szkic IRC.")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd == "seen":
