@@ -1,0 +1,36 @@
+{
+  "servers": {
+    "pirc": {
+      "name": "PIRC.pl",
+      "host": "jowisz.pirc.pl",
+      "port": 6667,
+      "ssl": false,
+      "channels": ["#muzyka2"],
+      "notes": "Polski IRC"
+    },
+    "libera": {
+      "name": "Libera.Chat",
+      "host": "irc.libera.chat",
+      "port": 6697,
+      "ssl": true,
+      "channels": ["#test"],
+      "notes": "Duża sieć międzynarodowa"
+    },
+    "oftc": {
+      "name": "OFTC",
+      "host": "irc.oftc.net",
+      "port": 6697,
+      "ssl": true,
+      "channels": ["#test"],
+      "notes": "Open and Free Technology Community"
+    },
+    "local": {
+      "name": "Lokalny IRC (ngircd)",
+      "host": "127.0.0.1",
+      "port": 6667,
+      "ssl": false,
+      "channels": ["#test"],
+      "notes": "Do testów lokalnych"
+    }
+  }
+}
