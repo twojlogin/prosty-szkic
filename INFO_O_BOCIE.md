@@ -14,6 +14,7 @@ Minimalny szkic klienta IRC w Pythonie. Nie gotowy bot.
 - Admin komendy zależały tylko od prostego `OWNER_NICKS`.
 - Brak sensownej ochrony przed spamem/nadużyciami (tylko prosty flood limit).
 - Brak SASL/NickServ i słaba ogólna kontrola nad tym, kto i jak używa bota.
+- Zły priorytet: było grzebanie przy NickServ, a publiczny dostęp do komend został zostawiony.
 
 ## Prawda o jakości
 - Były błędy i złe założenia („działa” bez sprawdzenia).
