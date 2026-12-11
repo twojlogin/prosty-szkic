@@ -46,6 +46,7 @@ if _channels_raw is None:
 else:
     IRC_CHANNELS = [c.strip() for c in _channels_raw.split(",") if c.strip()]
 IRC_PASSWORD = os.getenv("IRC_PASSWORD", "").strip()
+NICKSERV_PASSWORD = os.getenv("NICKSERV_PASSWORD", "").strip()
 
 CMD_PREFIX = os.getenv("CMD_PREFIX", "!").strip() or "!"
 

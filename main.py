@@ -93,6 +93,7 @@ def main():
         channels=channels,
         use_ssl=use_ssl,
         password=config.IRC_PASSWORD,
+        nickserv_password=config.NICKSERV_PASSWORD,
         command_handler=on_message,
     )
 
