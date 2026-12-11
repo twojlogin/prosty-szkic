@@ -20,7 +20,7 @@ def parse_args():
     p.add_argument("--ssl", action="store_true", help="Użyj SSL")
     p.add_argument("--no-ssl", action="store_true", help="Wyłącz SSL")
     p.add_argument("--nick", help="Nick")
-    p.add_argument("--list-servers", action="store_true", help="Pokaż listę serwerów z servers.json i wyjdź")
+    p.add_argument("--list-servers", action="store_true", help="Pokaż listę serwerów i wyjdź")
     return p.parse_args()
 
 
@@ -52,10 +52,10 @@ def main():
     log = logging.getLogger("irc-szkic")
 
     if args.list_servers:
-        presets = config.SERVER_PRESETS
-        if not presets:
-            print("Brak servers.json lub brak wpisów.")
-            return 0
+        for name, v in config.PRESETS.items():
+            host = v.get('host'); port = v.get('port', 6667); ssl = 'ssl' if v.get('ssl') else 'plain'
+            print(f"- {name:10s} {host}:{port} {ssl}") 
+        return 0
         print("Dostępne serwery (servers.json):")
         for k, v in presets.items():
             print(f"  - {k}: {v.get('name','')}  {v.get('host')}:{v.get('port')} ssl={v.get('ssl')}  kanały={v.get('channels')}")

@@ -1,5 +1,4 @@
 import os
-import json
 from pathlib import Path
 
 try:
@@ -18,21 +17,12 @@ def _env_bool(name: str, default: bool = False) -> bool:
     return val.strip().lower() in ("1", "true", "yes", "on", "tak")
 
 
-def load_server_presets() -> dict:
-    path = BASE_DIR / "servers.json"
-    if not path.exists():
-        return {}
-    try:
-        with path.open("r", encoding="utf-8") as f:
-            data = json.load(f)
-        return data.get("servers", {})
-    except Exception:
-        return {}
-
-
-SERVER_PRESETS = load_server_presets()
 SERVER_PRESET = os.getenv("SERVER_PRESET", "pirc").strip()
-_preset = SERVER_PRESETS.get(SERVER_PRESET, {})
+PRESETS = {
+    "pirc": {"host": "jowisz.pirc.pl", "port": 6667, "ssl": False},
+    "local": {"host": "127.0.0.1", "port": 6667, "ssl": False},
+}
+_preset = PRESETS.get(SERVER_PRESET, {})
 
 # Ręczne IRC_* nadpisuje preset
 IRC_SERVER = os.getenv("IRC_SERVER", "").strip() or _preset.get("host", "irc.pirc.pl")

@@ -59,7 +59,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     arg = parts[1].strip() if len(parts) > 1 else ""
 
     if cmd in ("help", "pomoc", "komendy"):
-        replies.append("Komendy: !about | !wiki <hasło> | !seen <nick> | !tell <nick> <msg> | !serwery")
+        replies.append("Komendy: !about | !wiki <hasło> | !seen <nick> | !tell <nick> <msg>")
         if is_owner(nick):
             replies.append("Admin: !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
         return {"replies": _limit_lines(replies), "actions": actions}
@@ -71,15 +71,6 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
 
     if cmd in ("wiki", "wikipedia"):
         replies.append(cmd_wiki(arg))
-        return {"replies": _limit_lines(replies), "actions": actions}
-
-    if cmd in ("serwery", "servers"):
-        presets = config.SERVER_PRESETS
-        if not presets:
-            replies.append("Brak zdefiniowanych serwerów w servers.json")
-        else:
-            names = ", ".join(f"{k} ({v.get('host')})" for k, v in presets.items())
-            replies.append(f"Serwery: {names}")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd == "seen":
