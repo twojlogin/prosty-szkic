@@ -5,8 +5,6 @@ import logging
 from typing import Callable, Optional
 
 import config
-from flood_protection import flood_protection
-from ctcp import ctcp_handler
 
 logger = logging.getLogger(__name__)
 
@@ -73,11 +71,9 @@ class IRCClient:
         max_len = config.MAX_REPLY_CHARS
         if len(text) > max_len:
             text = text[: max_len - 3] + "..."
-        # antyflood: opóźnij zamiast gubić odpowiedź
-        if not flood_protection.can_send(target):
-            time.sleep(self._send_delay)
+        # antyflood: prosty delay
+        time.sleep(self._send_delay)
         self._send(f"PRIVMSG {target} :{text}")
-        flood_protection.record(target)
 
     def send_notice(self, target: str, text: str):
         text = text.replace("\r", " ").replace("\n", " ").strip()
@@ -166,10 +162,13 @@ class IRCClient:
 
         # CTCP (VERSION/PING/TIME) - odpowiadaj NOTICE
         if msg.startswith("\x01") and msg.endswith("\x01"):
-            ctcp_cmd = msg.strip("\x01")
-            resp = ctcp_handler.handle(nick, ctcp_cmd)
-            if resp:
-                self.send_notice(nick, resp)
+            ctcp_cmd = msg.strip("\x01").upper()
+            if ctcp_cmd == "VERSION":
+                self.send_notice(nick, "\x01VERSION irc-szkic (Python)\x01")
+            elif ctcp_cmd == "TIME":
+                self.send_notice(nick, f"\x01TIME {time.strftime('%a %b %d %H:%M:%S %Y')}\x01")
+            elif ctcp_cmd.startswith("PING"):
+                self.send_notice(nick, f"\x01{msg.strip(chr(1))}\x01")
             return
 
         if not self.command_handler:
