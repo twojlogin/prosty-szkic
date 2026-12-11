@@ -2,6 +2,8 @@
 to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
 Prosty bot IRC. Celowo ograniczony do małego zakresu, który da się uruchomić i przetestować bez kombinowania.
 
+> Zrobione z pomocą AI (Iceman, wersja free). Nie wyszło idealnie — README opisuje stan uczciwie.
+
 ## Zakres
 - Połączenie IRC (preset z `servers.json` lub ręczny host)
 - Reconnect + antyflood + CTCP
