@@ -2,7 +2,7 @@
 to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
 Minimalny szkic (Python). Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy projekt "do wszystkiego".
 
-> Zrobione z pomocą AI (Iceman, wersja free). Nie wyszło idealnie — README opisuje stan uczciwie.
+> Podpis: zrobione z pomocą AI (Iceman / model iceman-free, OpenCode). Nie wyszło idealnie — błędy i ograniczenia są opisane niżej.
 
 ## Zakres
 - Połączenie IRC (preset z `servers.json` lub ręczny host)
