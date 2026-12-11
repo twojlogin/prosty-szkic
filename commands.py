@@ -53,6 +53,10 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     if not raw:
         return {"replies": _limit_lines(replies), "actions": actions}
 
+    # komendy tylko dla ownera
+    if not is_owner(nick):
+        return {"replies": _limit_lines(replies), "actions": actions}
+
     parts = raw.split(None, 1)
     cmd = parts[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
