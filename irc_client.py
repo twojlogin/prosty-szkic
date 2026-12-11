@@ -21,7 +21,6 @@ class IRCClient:
         channels: list[str],
         use_ssl: bool = False,
         password: str = "",
-        nickserv_password: str = "",
         command_handler: Optional[Callable[[str, str, str, str], list[str] | None]] = None,
     ):
         self.host = host
@@ -32,7 +31,6 @@ class IRCClient:
         self.channels = channels
         self.use_ssl = use_ssl
         self.password = password
-        self.nickserv_password = nickserv_password
         self.command_handler = command_handler
         self.sock: Optional[socket.socket] = None
         self.running = False
@@ -64,10 +62,7 @@ class IRCClient:
             return
         data = (line + "\r\n").encode("utf-8", errors="replace")
         self.sock.sendall(data)
-        safe = line
-        if "IDENTIFY " in safe.upper():
-            safe = safe.split("IDENTIFY", 1)[0] + "IDENTIFY ***"
-        logger.debug(">> %s", safe)
+        logger.debug(">> %s", line)
 
     def send_privmsg(self, target: str, text: str):
         # jedna linia PRIVMSG
@@ -123,9 +118,6 @@ class IRCClient:
         if " PRIVMSG " not in line:
             # auto-join po 001
             if " 001 " in line:
-                if self.nickserv_password:
-                    self.send_privmsg("NickServ", f"IDENTIFY {self.nickserv_password}")
-                    time.sleep(1)
                 self.join_channels()
             # nick in use
             if " 433 " in line:

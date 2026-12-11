@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import logging
+import os
 import sys
+from pathlib import Path
 
 import config
 from irc_client import IRCClient
@@ -22,8 +24,26 @@ def parse_args():
     return p.parse_args()
 
 
+def _acquire_lock():
+    lock_path = Path(config.DATA_FILE).with_suffix(".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(lock_path, "a+")
+    try:
+        import fcntl
+        fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except Exception:
+        print(f"Inna instancja już działa (lock: {lock_path}).")
+        sys.exit(1)
+    f.seek(0)
+    f.truncate()
+    f.write(str(os.getpid()))
+    f.flush()
+    return f
+
+
 def main():
     args = parse_args()
+    _lock = _acquire_lock()
 
     logging.basicConfig(
         level=getattr(logging, config.LOG_LEVEL, logging.INFO),
@@ -93,7 +113,6 @@ def main():
         channels=channels,
         use_ssl=use_ssl,
         password=config.IRC_PASSWORD,
-        nickserv_password=config.NICKSERV_PASSWORD,
         command_handler=on_message,
     )
 
