@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-PIDFILE=".run/czadbot.pid"
-LOGFILE="logs/czadbot.log"
+PIDFILE=".run/irc-szkic.pid"
+LOGFILE="logs/irc-szkic.log"
 if [ -f "$PIDFILE" ]; then
   pid="$(cat "$PIDFILE")"
   if kill -0 "$pid" 2>/dev/null; then

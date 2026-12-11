@@ -235,6 +235,10 @@ class IRCClient:
                     if not chunk:
                         raise ConnectionError("Połączenie zamknięte przez serwer")
                     buf += chunk
+                    if len(buf) > 65536:
+                        logger.warning("Zbyt duży bufor bez nowej linii, zrzucam.")
+                        buf = b""
+                        continue
                     while b"\r\n" in buf:
                         raw_line, buf = buf.split(b"\r\n", 1)
                         line = self._decode(raw_line).strip()
