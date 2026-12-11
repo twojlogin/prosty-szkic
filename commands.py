@@ -58,13 +58,17 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     arg = parts[1].strip() if len(parts) > 1 else ""
 
     if cmd in ("help", "pomoc", "komendy"):
-        replies.append("Komendy: !ping | !wiki <hasło> | !seen <nick> | !tell <nick> <msg> | !serwery")
+        replies.append("Komendy: !ping | !about | !wiki <hasło> | !seen <nick> | !tell <nick> <msg> | !serwery")
         if is_owner(nick):
             replies.append("Admin: !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd == "ping":
         replies.append("pong")
+        return {"replies": _limit_lines(replies), "actions": actions}
+
+    if cmd == "about":
+        replies.append("prosty-szkic (Python/IRC) | https://github.com/twojlogin/prosty-szkic")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd in ("wiki", "wikipedia"):
