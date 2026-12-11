@@ -1,6 +1,6 @@
-# irc-szkic (minimal)
+# prosty-szkic (minimal)
 to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
-Minimalny szkic klienta IRC. Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy projekt "do wszystkiego".
+Minimalny szkic (Python). Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy projekt "do wszystkiego".
 
 > Zrobione z pomocą AI (Iceman, wersja free). Nie wyszło idealnie — README opisuje stan uczciwie.
 
@@ -23,8 +23,8 @@ To jest świadomie mała wersja: mniej funkcji, mniej rzeczy do zepsucia.
 
 ## Instalacja
 ```bash
-git clone https://github.com/twojlogin/irc-szkic.git
-cd irc-szkic
+git clone https://github.com/twojlogin/prosty-szkic.git
+cd prosty-szkic
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
