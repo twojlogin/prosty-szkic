@@ -26,6 +26,7 @@ class IRCClient:
         self.host = host
         self.port = port
         self.nick = nick
+        self.base_nick = nick
         self.realname = realname
         self.channels = channels
         self.use_ssl = use_ssl
@@ -34,10 +35,13 @@ class IRCClient:
         self.sock: Optional[socket.socket] = None
         self.running = False
         self._send_delay = 0.8  # antyflood (sekundy między liniami)
+        self._last_activity = 0.0
+        self._nick_tries = 0
+        self.ping_timeout = 300
 
     def connect(self):
         raw = socket.create_connection((self.host, self.port), timeout=20)
-        raw.settimeout(300)
+        raw.settimeout(60)
         if self.use_ssl:
             ctx = ssl.create_default_context()
             self.sock = ctx.wrap_socket(raw, server_hostname=self.host)
@@ -45,6 +49,9 @@ class IRCClient:
             self.sock = raw
         logger.info("Połączono z %s:%s (ssl=%s)", self.host, self.port, self.use_ssl)
 
+        self._last_activity = time.time()
+        self._nick_tries = 0
+        self.nick = self.base_nick
         if self.password:
             self._send(f"PASS {self.password}")
         self._send(f"NICK {self.nick}")
@@ -98,6 +105,7 @@ class IRCClient:
         return data.decode("utf-8", errors="replace")
 
     def _handle_line(self, line: str):
+        self._last_activity = time.time()
         logger.debug("<< %s", line)
         if line.startswith("PING"):
             payload = line[5:].strip()
@@ -113,7 +121,11 @@ class IRCClient:
                 self.join_channels()
             # nick in use
             if " 433 " in line:
-                self.nick = self.nick + "_"
+                self._nick_tries += 1
+                if self._nick_tries <= 3:
+                    self.nick = f"{self.base_nick}{'_' * self._nick_tries}"
+                else:
+                    self.nick = f"{self.base_nick}{int(time.time()) % 1000}"
                 logger.warning("Nick zajęty, próbuję: %s", self.nick)
                 self._send(f"NICK {self.nick}")
             return
@@ -214,7 +226,12 @@ class IRCClient:
                 buf = b""
                 backoff = 5
                 while self.running:
-                    chunk = self.sock.recv(4096)
+                    try:
+                        chunk = self.sock.recv(4096)
+                    except socket.timeout:
+                        if time.time() - self._last_activity > self.ping_timeout:
+                            raise TimeoutError("Brak aktywności serwera (PING timeout)")
+                        continue
                     if not chunk:
                         raise ConnectionError("Połączenie zamknięte przez serwer")
                     buf += chunk
