@@ -1,5 +1,5 @@
 # CzadBot v2 (minimal)
-
+to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
 Prosty bot IRC. Celowo ograniczony do małego zakresu, który da się uruchomić i przetestować bez kombinowania.
 
 ## Zakres
