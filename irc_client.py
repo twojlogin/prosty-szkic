@@ -198,6 +198,8 @@ class IRCClient:
                 if not ch.startswith("#"):
                     ch = "#" + ch
                 self._send(f"JOIN {ch}")
+                if ch.lower() not in [c.lower() for c in self.channels]:
+                    self.channels.append(ch)
         elif atype == "part":
             ch = action.get("channel", "")
             msg = action.get("message", "pa")
@@ -205,6 +207,7 @@ class IRCClient:
                 if not ch.startswith("#"):
                     ch = "#" + ch
                 self._send(f"PART {ch} :{msg}")
+                self.channels = [c for c in self.channels if c.lower() != ch.lower()]
         elif atype == "quit":
             msg = action.get("message", "pa")
             self.running = False
