@@ -43,3 +43,9 @@ python3 main.py --server local --channel "#test" --nick CzadBotTest
 - `IRC_NICK`, `IRC_CHANNELS`
 - `OWNER_NICKS` (admin)
 - `MAX_REPLY_LINES`, `MAX_REPLY_CHARS`
+
+## Stan / uwagi (uczciwie)
+- Bot został uproszczony do minimum, ale **pierwsza wersja miała błąd parsowania PRIVMSG** przez co nie odpowiadał na komendy.
+- Błąd wyszedł dopiero po teście end-to-end (mock serwer IRC), nie po samym przeglądzie kodu.
+- Wniosek: „przejrzałem kod” albo „skomplikowało się” nie znaczy „działa”. Liczy się test zachowania.
+- Nawet po poprawce mogą zostać braki (np. watchdog PING/PONG, obsługa kolizji nicka, SASL).
