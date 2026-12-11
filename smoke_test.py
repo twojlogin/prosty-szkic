@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimalny smoke test: mock IRC server + sprawdzenie czy bot odpowiada."""
+"""Minimalny smoke test: mock IRC server + sprawdzenie czy klient odpowiada."""
 import os, signal, socket, subprocess, sys, threading, time
 
 
@@ -42,12 +42,13 @@ def run():
     t.start()
 
     env = os.environ.copy()
-    env["DATA_FILE"] = "/tmp/czadbot_smoke.json"
+    env["IRC_CHANNELS"] = "#test"
+    env["DATA_FILE"] = "/tmp/irc_szkic_smoke.json"
     try: os.remove(env["DATA_FILE"])
     except Exception: pass
 
     p = subprocess.Popen(
-        [sys.executable, "main.py", "--host", "127.0.0.1", "--port", str(port), "--no-ssl", "--nick", "CzadTest", "--channel", "#test"],
+        [sys.executable, "main.py", "--host", "127.0.0.1", "--port", str(port), "--no-ssl", "--nick", "CzadTest"],
         cwd=os.path.dirname(__file__) or ".",
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )

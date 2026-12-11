@@ -1,6 +1,6 @@
 # irc-szkic (minimal)
 to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
-Minimalny szkic bota IRC. Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy bot "do wszystkiego".
+Minimalny szkic klienta IRC. Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy projekt "do wszystkiego".
 
 > Zrobione z pomocą AI (Iceman, wersja free). Nie wyszło idealnie — README opisuje stan uczciwie.
 
@@ -13,7 +13,7 @@ Minimalny szkic bota IRC. Łączy się z serwerem i obsługuje kilka podstawowyc
 ## Czego tu nie ma
 - Brak AI
 - Brak pluginów `yt/news/crypto/pypi/so/kurs/weather`
-- Brak obietnic “bota który umie wszystko”
+- Brak obietnic "robi wszystko"
 
 To jest świadomie mała wersja: mniej funkcji, mniej rzeczy do zepsucia.
 
@@ -33,11 +33,11 @@ cp .env.example .env
 
 ## Uruchomienie
 ```bash
-# PIRC (preset)
-python3 main.py --server pirc --channel "#twojkanal" --nick TwojBot
+# PIRC (preset) - kanał ustaw w .env (IRC_CHANNELS)
+python3 main.py --server pirc --nick TwojNick
 
 # lokalny test
-python3 main.py --server local --channel "#test" --nick CzadBotTest
+python3 main.py --server local --nick TestNick
 ```
 
 ## Konfiguracja (`.env`)
@@ -47,7 +47,7 @@ python3 main.py --server local --channel "#test" --nick CzadBotTest
 - `MAX_REPLY_LINES`, `MAX_REPLY_CHARS`
 
 ## Stan / uwagi (uczciwie)
-- Bot został uproszczony do minimum, ale **pierwsza wersja miała błąd parsowania PRIVMSG** przez co nie odpowiadał na komendy.
+- Projekt został uproszczony do minimum, ale **pierwsza wersja miała błąd parsowania PRIVMSG** przez co nie odpowiadał na komendy.
 - Błąd wyszedł dopiero po teście end-to-end (mock serwer IRC), nie po samym przeglądzie kodu.
 - Wniosek: „przejrzałem kod” albo „skomplikowało się” nie znaczy „działa”. Liczy się test zachowania.
 - Nawet po poprawce mogą zostać braki (np. watchdog PING/PONG, obsługa kolizji nicka, SASL).

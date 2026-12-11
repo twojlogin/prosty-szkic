@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test: bot odpowiada PONG na PING."""
+"""Test: klient odpowiada PONG na PING."""
 import os, signal, socket, subprocess, sys, threading, time
 
 
@@ -51,14 +51,15 @@ def run():
     t.start()
 
     env = os.environ.copy()
-    env["DATA_FILE"] = "/tmp/czadbot_ping.json"
+    env["IRC_CHANNELS"] = "#test"
+    env["DATA_FILE"] = "/tmp/irc_szkic_ping.json"
     try:
         os.remove(env["DATA_FILE"])
     except Exception:
         pass
 
     p = subprocess.Popen(
-        [sys.executable, "main.py", "--host", "127.0.0.1", "--port", str(port), "--no-ssl", "--nick", "CzadTest", "--channel", "#test"],
+        [sys.executable, "main.py", "--host", "127.0.0.1", "--port", str(port), "--no-ssl", "--nick", "CzadTest"],
         cwd=os.path.dirname(__file__) or ".",
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )

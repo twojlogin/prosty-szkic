@@ -18,7 +18,6 @@ def parse_args():
     p.add_argument("--ssl", action="store_true", help="Użyj SSL")
     p.add_argument("--no-ssl", action="store_true", help="Wyłącz SSL")
     p.add_argument("--nick", help="Nick")
-    p.add_argument("--channel", action="append", help="Kanał (można podać wiele razy), np. --channel #test")
     p.add_argument("--list-servers", action="store_true", help="Pokaż listę serwerów z servers.json i wyjdź")
     return p.parse_args()
 
@@ -42,7 +41,7 @@ def main():
             print(f"  - {k}: {v.get('name','')}  {v.get('host')}:{v.get('port')} ssl={v.get('ssl')}  kanały={v.get('channels')}")
         print("\nUżycie:")
         print("  python main.py --server pirc")
-        print("  python main.py --host irc.pirc.pl --port 6667 --channel '#test' --nick MojNick")
+        print("  python main.py --host irc.pirc.pl --port 6667 --nick MojNick  (kanał ustaw przez IRC_CHANNELS w .env)")
         return 0
 
     # bazowo z config (env + preset)
@@ -61,9 +60,7 @@ def main():
         use_ssl = config.IRC_SSL
 
     nick = args.nick or config.IRC_NICK
-    if args.channel:
-        channels = args.channel
-    elif args.server and not os_env_channels_override():
+    if args.server and not os_env_channels_override():
         channels = preset.get("channels", config.IRC_CHANNELS)
     else:
         channels = config.IRC_CHANNELS
