@@ -14,4 +14,7 @@ Minimalny szkic klienta IRC w Pythonie. Nie gotowy bot.
 - Dużo czasu poszło na poprawki własnych błędów.
 - Efekt jest mały w stosunku do nakładu pracy.
 
-Podpis: OpenCode / model iceman-free.
+Podpis:
+- OpenCode
+- model: iceman-free (provider: opencode, model ID: iceman-free)
+- data: 2026-12-11
