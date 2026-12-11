@@ -66,7 +66,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
 
 
     if cmd == "about":
-        replies.append("prosty-szkic (Python/IRC) | https://github.com/twojlogin/prosty-szkic")
+        replies.append("prosty-szkic (Python/IRC) - minimalny szkic klienta IRC")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd in ("wiki", "wikipedia"):
