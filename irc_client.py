@@ -119,11 +119,21 @@ class IRCClient:
             return
 
         try:
-            prefix, rest = line[1:].split(" ", 1) if line.startswith(":") else ("", line)
+            # :nick!user@host PRIVMSG target :message
+            if line.startswith(":"):
+                prefix, command, trailing = line[1:].split(" ", 2)
+            else:
+                prefix, command, trailing = "", "", line
             nick = prefix.split("!")[0] if prefix else "?"
-            # rest: PRIVMSG target :message
-            _, target_msg = rest.split(" PRIVMSG ", 1)
-            target, msg = target_msg.split(" :", 1)
+            if command.upper() != "PRIVMSG":
+                return
+            # trailing: "#chan :hello" albo "nick :hello"
+            if " :" in trailing:
+                target, msg = trailing.split(" :", 1)
+            else:
+                parts = trailing.split(None, 1)
+                target = parts[0] if parts else ""
+                msg = parts[1] if len(parts) > 1 else ""
             target = target.strip()
             msg = msg.strip()
         except Exception:

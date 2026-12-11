@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 class FloodProtection:
     """Prosta ochrona antyflood (na kanał/nick)."""
 
-    def __init__(self, max_messages=2, time_window=15, min_delay=3.0):
+    def __init__(self, max_messages=5, time_window=10, min_delay=0.5):
         self.max_messages = max_messages
         self.time_window = time_window
         self.min_delay = min_delay
