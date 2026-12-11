@@ -54,19 +54,12 @@ def main():
     if args.list_servers:
         for name, v in config.PRESETS.items():
             host = v.get('host'); port = v.get('port', 6667); ssl = 'ssl' if v.get('ssl') else 'plain'
-            print(f"- {name:10s} {host}:{port} {ssl}") 
-        return 0
-        print("Dostępne serwery (servers.json):")
-        for k, v in presets.items():
-            print(f"  - {k}: {v.get('name','')}  {v.get('host')}:{v.get('port')} ssl={v.get('ssl')}  kanały={v.get('channels')}")
-        print("\nUżycie:")
-        print("  python main.py --server pirc")
-        print("  python main.py --host irc.pirc.pl --port 6667 --nick MojNick  (kanał ustaw przez IRC_CHANNELS w .env)")
+            print(f"- {name:10s} {host}:{port} {ssl}")
         return 0
 
     # bazowo z config (env + preset)
     preset_name = args.server or config.SERVER_PRESET
-    preset = config.SERVER_PRESETS.get(preset_name, {})
+    preset = config.PRESETS.get(preset_name, {})
 
     host = args.host or (preset.get("host") if args.server else None) or config.IRC_SERVER
     port = args.port or (preset.get("port") if args.server and not args.host else None) or config.IRC_PORT

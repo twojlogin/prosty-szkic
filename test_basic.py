@@ -25,7 +25,7 @@ res.append(ok('seen usage', 'Użycie' in (handle_message(P,'!seen','a','#t')['re
 res.append(ok('tell usage', 'Użycie' in (handle_message(P,'!tell','a','#t')['replies'][0])))
 handle_message(P,'!tell bob hi','arek','#t')
 res.append(ok('tell delivered', any('hi' in r for r in handle_message(P,'hello','bob','#t')['replies'])))
-res.append(ok('serwery returns list', 'Serwery' in (handle_message(P,'!serwery','a','#t')['replies'][0])))
+res.append(ok('serwery removed => silent', handle_message(P,'!serwery','a','#t')['replies']==[]))
 
 print(f"{sum(res)}/{len(res)} PASS")
 sys.exit(0 if all(res) else 1)
