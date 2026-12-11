@@ -1,6 +1,6 @@
-# CzadBot v2 (minimal)
+# CzadBot v2 (szkic IRC / minimal)
 to jest praca jebanego AI Iceman w wersji free...≥  p.s jebac go
-Prosty bot IRC. Celowo ograniczony do małego zakresu, który da się uruchomić i przetestować bez kombinowania.
+Minimalny szkic bota IRC. Łączy się z serwerem i obsługuje kilka podstawowych komend. To nie jest gotowy bot "do wszystkiego".
 
 > Zrobione z pomocą AI (Iceman, wersja free). Nie wyszło idealnie — README opisuje stan uczciwie.
 
