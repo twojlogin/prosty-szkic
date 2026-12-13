@@ -41,6 +41,8 @@ class IRCClient:
         self._join_after = None
         self._join_retry_count = 0
         self._outbox: SimpleQueue[tuple[str, str]] = SimpleQueue()
+        self._out_history: dict[str, list[float]] = {}
+        self._out_last: dict[str, float] = {}
 
     def connect(self):
         raw = socket.create_connection((self.host, self.port), timeout=20)
@@ -73,17 +75,33 @@ class IRCClient:
         else:
             logger.debug(">> %s", line)
 
+    def _can_send_to(self, target: str) -> bool:
+        now = time.time()
+        key = (target or "").lower()
+        last = self._out_last.get(key, 0.0)
+        if now - last < 1.0:
+            return False
+        hist = [t for t in self._out_history.get(key, []) if now - t < 15]
+        if len(hist) >= 4:
+            self._out_history[key] = hist
+            return False
+        hist.append(now)
+        self._out_history[key] = hist
+        self._out_last[key] = now
+        return True
+
     def send_privmsg(self, target: str, text: str):
         # jedna linia PRIVMSG
         text = text.replace("\r", " ").replace("\n", " ").strip()
         if not text:
             return
+        if not self._can_send_to(target):
+            logger.warning("Flood protection: pomijam wiadomość do %s", target)
+            return
         # bezpieczny limit długości
         max_len = config.MAX_REPLY_CHARS
         if len(text) > max_len:
             text = text[: max_len - 3] + "..."
-        # antyflood: prosty delay
-        time.sleep(self._send_delay)
         self._send(f"PRIVMSG {target} :{text}")
 
     def send_notice(self, target: str, text: str):
@@ -93,15 +111,28 @@ class IRCClient:
         self._send(f"NOTICE {target} :{text}")
 
     def join_channels(self):
+        normalized = []
         for ch in self.channels:
             ch = ch.strip()
             if not ch:
                 continue
             if not ch.startswith("#"):
                 ch = "#" + ch
+            normalized.append(ch)
             self._send(f"JOIN {ch}")
             logger.info("JOIN %s", ch)
             time.sleep(0.5)
+        # zachowaj znormalizowane nazwy
+        seen = set()
+        uniq = []
+        for ch in normalized:
+            k = ch.lower()
+            if k in seen:
+                continue
+            seen.add(k)
+            uniq.append(ch)
+        if uniq:
+            self.channels = uniq
 
     def _decode(self, data: bytes) -> str:
         for enc in ("utf-8", "cp1250", "iso-8859-2", "latin-1"):
@@ -212,7 +243,10 @@ class IRCClient:
             return
 
         try:
-            result = self.command_handler(nick, target, msg, reply_to)
+            try:
+                result = self.command_handler(nick, target, msg, reply_to, list(self.channels))
+            except TypeError:
+                result = self.command_handler(nick, target, msg, reply_to)
         except Exception as e:
             logger.error("Błąd command_handler: %s", e)
             return
@@ -267,15 +301,38 @@ class IRCClient:
             target = (action.get("target") or "").strip()
             term = (action.get("term") or "").strip()
             if target and term:
+                if getattr(self, "_wiki_threads", 0) >= 3:
+                    self._outbox.put((target, "Wiki: chwilowo za dużo zapytań, spróbuj za moment."))
+                    return
+                self._wiki_threads = getattr(self, "_wiki_threads", 0) + 1
                 def _run():
                     try:
                         from plugins.wiki import cmd_wiki
                         res = cmd_wiki(term)
                     except Exception:
                         res = f"Błąd wiki: {term}"
+                    finally:
+                        self._wiki_threads = max(0, getattr(self, "_wiki_threads", 1) - 1)
                     self._outbox.put((target, res))
                 threading.Thread(target=_run, daemon=True).start()
         elif atype == "quit":
+            msg = action.get("message", "pa")
+            self.running = False
+            try:
+                self._send(f"QUIT :{msg}")
+            finally:
+                try:
+                    if self.sock:
+                        self.sock.close()
+                except Exception:
+                    pass
+        elif atype == "reconnect":
+            try:
+                if self.sock:
+                    self.sock.close()
+            except Exception:
+                pass
+        elif atype == "stop":
             msg = action.get("message", "pa")
             self.running = False
             try:
@@ -292,10 +349,13 @@ class IRCClient:
         backoff = 5
         while self.running:
             try:
+                if self._manual_disconnect:
+                    time.sleep(2)
+                    continue
                 self.connect()
                 buf = b""
                 backoff = 5
-                while self.running:
+                while self.running and not self._manual_disconnect:
                     if self._join_after and time.time() >= self._join_after:
                         self._join_after = None
                         self.join_channels()
@@ -339,12 +399,16 @@ class IRCClient:
                 self.running = False
                 break
             except Exception as e:
-                logger.error("Błąd połączenia: %s", e)
+                if self._manual_disconnect:
+                    pass
+                else:
+                    logger.error("Błąd połączenia: %s", e)
                 if not self.running:
                     break
-                logger.info("Ponawiam po %ss...", backoff)
-                time.sleep(backoff)
-                backoff = min(backoff * 2, 60)
+                if not self._manual_disconnect:
+                    logger.info("Ponawiam po %ss...", backoff)
+                    time.sleep(backoff)
+                    backoff = min(backoff * 2, 60)
             finally:
                 try:
                     if self.sock:

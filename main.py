@@ -111,8 +111,8 @@ def main():
     log.info("Kanały: %s", ", ".join(channels) if channels else "(brak)")
     log.info("Prefix komend: %s", config.CMD_PREFIX)
 
-    def on_message(nick_from: str, target: str, message: str, reply_to: str):
-        return handle_message(config.CMD_PREFIX, message, nick_from, target)
+    def on_message(nick_from: str, target: str, message: str, reply_to: str, joined_channels=None):
+        return handle_message(config.CMD_PREFIX, message, nick_from, target, joined_channels=joined_channels)
 
     client = IRCClient(
         host=host,

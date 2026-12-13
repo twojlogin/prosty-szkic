@@ -11,11 +11,16 @@ if [ -f "$LOGFILE" ] && [ "$(wc -c < "$LOGFILE")" -gt 1048576 ]; then
   mv "$LOGFILE" "$LOGFILE.1"
 fi
 
-if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
-  echo "[start] Już działa (pid=$(cat "$PIDFILE"))."
-  echo "[start] Ostatnie logi:"
-  tail -n 10 "$LOGFILE" 2>/dev/null || true
-  exit 0
+if [ -f "$PIDFILE" ]; then
+  if kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    echo "[start] Już działa (pid=$(cat "$PIDFILE"))."
+    echo "[start] Ostatnie logi:"
+    tail -n 10 "$LOGFILE" 2>/dev/null || true
+    exit 0
+  else
+    echo "[start] Usuwam stary PID file."
+    rm -f "$PIDFILE"
+  fi
 fi
 
 if [ -d ".venv" ]; then source .venv/bin/activate; fi

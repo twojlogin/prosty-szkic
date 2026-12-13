@@ -61,7 +61,7 @@ def is_owner(nick: str) -> bool:
     return (nick or "").lower() in owners
 
 
-def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
+def handle_message(prefix: str, message: str, nick: str, channel: str, joined_channels: list[str] | None = None) -> dict:
     """
     Zwraca:
       {"replies": [...], "actions": [{"type":"join","channel":"#x"}, ...]}
@@ -96,8 +96,10 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     parts = raw.split(None, 1)
     cmd = parts[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
+    if len(arg) > 400:
+        arg = arg[:400]
 
-    known = {"help","pomoc","komendy","about","time","uptime","status","policja","1312","wiki","wikipedia","ask","asystent","seen","tell","say","join","part","quit"}
+    known = {"help","pomoc","komendy","about","time","uptime","status","policja","1312","wiki","wikipedia","ask","asystent","seen","tell","say","join","part","quit","reconnect","stop"}
     if cmd not in known:
         return {"replies": [], "actions": []}
 
@@ -112,7 +114,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     if cmd in ("help", "pomoc", "komendy"):
         replies.append("Komendy: !help !about !time !uptime !wiki <hasło> !ask <pytanie> !seen <nick> !tell <nick> <msg> !policja")
         if is_owner(nick):
-            replies.append("Admin: !status | !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
+            replies.append("Admin: !status !say <tekst> !join #kanal !part [#kanal] !quit(restart) !stop")
         return {"replies": _limit_lines(replies), "actions": actions, "reply_to": nick}
 
 
@@ -139,8 +141,9 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
         sec = int(time.time() - _started_at)
         h, rem = divmod(sec, 3600)
         m, s_ = divmod(rem, 60)
-        chans = ", ".join(getattr(config, "IRC_CHANNELS", []) or []) or "(brak)"
-        replies.append(f"nick: {getattr(config,'IRC_NICK','?')} | serwer: {getattr(config,'IRC_SERVER','?')}:{getattr(config,'IRC_PORT','?')} | kanały(cfg): {chans} | uptime: {h}h {m}m {s_}s")
+        chans_cfg = ", ".join(getattr(config, "IRC_CHANNELS", []) or []) or "(brak)"
+        chans_now = ", ".join(joined_channels or []) or "(brak)"
+        replies.append(f"nick: {getattr(config,'IRC_NICK','?')} | serwer: {getattr(config,'IRC_SERVER','?')}:{getattr(config,'IRC_PORT','?')} | kanały(cfg): {chans_cfg} | kanały(now): {chans_now} | uptime: {h}h {m}m {s_}s")
         return {"replies": _limit_lines(replies), "actions": actions, "reply_to": nick}
 
     if cmd in ("policja", "1312"):
@@ -194,7 +197,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
         return {"replies": _limit_lines(replies), "actions": actions}
 
     # admin
-    if cmd in ("say", "join", "part", "quit"):
+    if cmd in ("say", "join", "part", "quit", "reconnect", "stop"):
         if not is_owner(nick):
             replies.append("Brak uprawnień (OWNER_NICKS).")
             return {"replies": _limit_lines(replies), "actions": actions}
@@ -235,7 +238,17 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
 
         if cmd == "quit":
             actions.append({"type": "quit", "message": arg or "pa"})
-            replies.append("OK, schodzę.")
+            replies.append("OK, rozłączam (proces zostaje).")
+            return {"replies": _limit_lines(replies), "actions": actions}
+
+        if cmd == "reconnect":
+            actions.append({"type": "reconnect"})
+            replies.append("OK, łączę ponownie.")
+            return {"replies": _limit_lines(replies), "actions": actions}
+
+        if cmd == "stop":
+            actions.append({"type": "stop", "message": arg or "pa"})
+            replies.append("OK, zatrzymuję bota.")
             return {"replies": _limit_lines(replies), "actions": actions}
 
     # nieznana komenda - cisza

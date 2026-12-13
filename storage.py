@@ -7,6 +7,7 @@ from typing import Any
 import config
 
 _cache: dict | None = None
+_dirty = 0
 
 
 def _default_data() -> dict:
@@ -36,9 +37,14 @@ def load_data() -> dict:
         return _cache
 
 
-def save_data(data: dict) -> None:
-    global _cache
+def save_data(data: dict, force: bool = True) -> None:
+    global _cache, _dirty
     _cache = data
+    if not force:
+        _dirty += 1
+        if _dirty < 20:
+            return
+    _dirty = 0
     path = Path(config.DATA_FILE)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -62,7 +68,7 @@ def record_seen(nick: str, channel: str, text: str) -> None:
     if len(seen) > 2000:
         for k in list(seen.keys())[: len(seen) - 2000]:
             seen.pop(k, None)
-    save_data(data)
+    save_data(data, force=False)
 
 
 def get_seen(nick: str) -> dict | None:
@@ -84,7 +90,7 @@ def add_tell(target_nick: str, from_nick: str, msg: str, channel: str) -> None:
     # limit pamięci
     if len(bucket) > 20:
         tells[key] = bucket[-20:]
-    save_data(data)
+    save_data(data, force=True)
 
 
 def pop_tells(nick: str) -> list[dict[str, Any]]:
@@ -92,7 +98,7 @@ def pop_tells(nick: str) -> list[dict[str, Any]]:
     key = (nick or "").lower()
     tells = data.get("tells", {}).pop(key, [])
     if tells:
-        save_data(data)
+        save_data(data, force=True)
     return tells
 
 
