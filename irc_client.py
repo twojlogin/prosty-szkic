@@ -36,6 +36,7 @@ class IRCClient:
         self._last_activity = 0.0
         self._nick_tries = 0
         self.ping_timeout = 300
+        self._join_after = None
 
     def connect(self):
         raw = socket.create_connection((self.host, self.port), timeout=20)
@@ -49,6 +50,7 @@ class IRCClient:
 
         self._last_activity = time.time()
         self._nick_tries = 0
+        self._join_after = None
         self.nick = self.base_nick
         if self.password:
             self._send(f"PASS {self.password}")
@@ -112,9 +114,9 @@ class IRCClient:
 
         # :nick!user@host PRIVMSG #chan :message
         if " PRIVMSG " not in line:
-            # auto-join po 001
+            # auto-join po 001 (z opóźnieniem, bo niektóre sieci wymagają odczekania)
             if " 001 " in line:
-                self.join_channels()
+                self._join_after = time.time() + 16
             # nick in use
             if " 433 " in line:
                 self._nick_tries += 1
@@ -132,6 +134,20 @@ class IRCClient:
                     if kicked_channel.startswith("#"):
                         self.channels = [c for c in self.channels if c.lower() != kicked_channel.lower()]
                         logger.warning("Wyrzucono z %s", kicked_channel)
+                except Exception:
+                    pass
+            # 421 JOIN ... (np. PIRC: "musisz być połączony 15s") -> ponów JOIN
+            if " 421 " in line and "JOIN" in line.upper():
+                logger.warning("JOIN odrzucony (421), ponawiam za 20s")
+                self._join_after = time.time() + 20
+            # błędy JOIN (ban/invite/key/full/no such channel/too many) - usuń kanał ze stanu
+            if any(code in line for code in (" 471 ", " 473 ", " 474 ", " 475 ", " 403 ", " 405 ")):
+                try:
+                    parts = line.split()
+                    bad_channel = parts[3] if len(parts) > 3 else ""
+                    if bad_channel.startswith("#"):
+                        self.channels = [c for c in self.channels if c.lower() != bad_channel.lower()]
+                        logger.warning("Nie mogę wejść na %s: %s", bad_channel, line)
                 except Exception:
                     pass
             return
@@ -164,7 +180,7 @@ class IRCClient:
         if msg.startswith("\x01") and msg.endswith("\x01"):
             ctcp_cmd = msg.strip("\x01").upper()
             if ctcp_cmd == "VERSION":
-                self.send_notice(nick, "\x01VERSION irc-szkic (Python)\x01")
+                self.send_notice(nick, "\x01VERSION chuj w dupe policji\x01")
             elif ctcp_cmd == "TIME":
                 self.send_notice(nick, f"\x01TIME {time.strftime('%a %b %d %H:%M:%S %Y')}\x01")
             elif ctcp_cmd.startswith("PING"):
@@ -183,14 +199,17 @@ class IRCClient:
         # obsługa nowego formatu (dict) i starego (lista)
         replies = []
         actions = []
+        target_override = None
         if isinstance(result, dict):
             replies = result.get("replies") or []
             actions = result.get("actions") or []
+            target_override = result.get("reply_to")
         elif isinstance(result, list):
             replies = result
 
+        out_target = target_override or reply_to
         for r in replies[: config.MAX_REPLY_LINES]:
-            self.send_privmsg(reply_to, r)
+            self.send_privmsg(out_target, r)
             time.sleep(self._send_delay)
 
         for action in actions:
@@ -217,6 +236,13 @@ class IRCClient:
                     ch = "#" + ch
                 self._send(f"PART {ch} :{msg}")
                 self.channels = [c for c in self.channels if c.lower() != ch.lower()]
+        elif atype == "privmsg":
+            target = (action.get("target") or "").strip()
+            text = (action.get("text") or "").strip()
+            if target and text:
+                if not target.startswith("#"):
+                    target = "#" + target
+                self.send_privmsg(target, text)
         elif atype == "quit":
             msg = action.get("message", "pa")
             self.running = False
@@ -238,9 +264,16 @@ class IRCClient:
                 buf = b""
                 backoff = 5
                 while self.running:
+                    if self._join_after and time.time() >= self._join_after:
+                        self._join_after = None
+                        self.join_channels()
                     try:
+                        self.sock.settimeout(5)
                         chunk = self.sock.recv(4096)
                     except socket.timeout:
+                        if self._join_after and time.time() >= self._join_after:
+                            self._join_after = None
+                            self.join_channels()
                         if time.time() - self._last_activity > self.ping_timeout:
                             raise TimeoutError("Brak aktywności serwera (PING timeout)")
                         continue

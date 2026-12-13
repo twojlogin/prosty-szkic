@@ -8,6 +8,8 @@ LOGFILE="logs/irc-szkic.log"
 
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   echo "[start] Już działa (pid=$(cat "$PIDFILE"))."
+  echo "[start] Ostatnie logi:"
+  tail -n 10 "$LOGFILE" 2>/dev/null || true
   exit 0
 fi
 
@@ -18,3 +20,6 @@ echo "[start] Uruchamiam irc-szkic..."
 nohup python3 main.py "$@" >>"$LOGFILE" 2>&1 &
 echo $! > "$PIDFILE"
 echo "[start] PID=$(cat "$PIDFILE") log=$LOGFILE"
+sleep 3
+echo "[start] Ostatnie logi:"
+tail -n 20 "$LOGFILE" 2>/dev/null || true

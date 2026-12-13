@@ -2,12 +2,28 @@
 import argparse
 import logging
 import os
+import re
 import sys
 from pathlib import Path
 
 import config
 from irc_client import IRCClient
 from commands import handle_message
+
+
+class _RedactIPFilter(logging.Filter):
+    _re = re.compile(r'\b(?:\d{1,3}\.){3}\d{1,3}\b')
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            msg = record.getMessage()
+            red = self._re.sub('[REDACTED_IP]', msg)
+            if red != msg:
+                record.msg = red
+                record.args = ()
+        except Exception:
+            pass
+        return True
 
 
 def parse_args():
@@ -49,6 +65,9 @@ def main():
         level=getattr(logging, config.LOG_LEVEL, logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    _rf = _RedactIPFilter()
+    for h in logging.getLogger().handlers:
+        h.addFilter(_rf)
     log = logging.getLogger("irc-szkic")
 
     if args.list_servers:
