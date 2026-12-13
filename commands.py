@@ -97,6 +97,10 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     cmd = parts[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
 
+    known = {"help","pomoc","komendy","about","time","uptime","status","policja","1312","wiki","wikipedia","ask","asystent","seen","tell","say","join","part","quit"}
+    if cmd not in known:
+        return {"replies": [], "actions": []}
+
     # prosty antyspam: cooldown na użytkownika (owner pomijany)
     if not is_owner(nick) and _cooldown_blocked(nick):
         return {"replies": [], "actions": []}

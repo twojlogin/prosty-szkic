@@ -19,7 +19,18 @@ if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
 fi
 
 if [ -d ".venv" ]; then source .venv/bin/activate; fi
-if [ -f ".env" ]; then set -a; source .env; set +a; fi
+if [ -f ".env" ]; then
+  set -a
+  set +e
+  . ./.env
+  rc=$?
+  set -e
+  set +a
+  if [ $rc -ne 0 ]; then
+    echo "[start] Błąd: .env ma złą składnię (sprawdź cudzysłowy/spacje)." >&2
+    exit 1
+  fi
+fi
 
 echo "[start] Uruchamiam irc-szkic..."
 nohup python3 main.py "$@" >>"$LOGFILE" 2>&1 &
