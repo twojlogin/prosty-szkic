@@ -40,4 +40,4 @@ tail -n 30 logs/irc-szkic.log
 ## Notatka
 Dużo czasu w tej sesji poszło na poprawki, cofanie zmian, upraszczanie i pisanie testów pod rzeczy, które nie działały. Część zmian była robiona na ślepo (usuwanie/przywracanie) zamiast sprawdzania działania bota, przez co testy wyglądały na „zielone”, a realne problemy zostawały.
 
-#opencode #Icemnan-free #AI
+#opencode #Icemnan-free #AI ##fuckAI 
