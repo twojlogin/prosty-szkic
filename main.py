@@ -28,7 +28,7 @@ class _RedactIPFilter(logging.Filter):
 
 def parse_args():
     p = argparse.ArgumentParser(
-        description="irc-szkic - prosty klient IRC, komendy: !ping !help !wiki !seen !tell"
+        description="irc-szkic - prosty klient IRC, komendy: !help !about !time !uptime !wiki !ask !seen !tell"
     )
     p.add_argument("--server", help="Nazwa presetu z servers.json (np. pirc, libera, local)")
     p.add_argument("--host", help="Adres serwera IRC (ręcznie)")

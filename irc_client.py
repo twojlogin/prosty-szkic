@@ -2,6 +2,8 @@ import socket
 import ssl
 import time
 import logging
+import threading
+from queue import SimpleQueue, Empty
 from typing import Callable, Optional
 
 import config
@@ -37,6 +39,8 @@ class IRCClient:
         self._nick_tries = 0
         self.ping_timeout = 300
         self._join_after = None
+        self._join_retry_count = 0
+        self._outbox: SimpleQueue[tuple[str, str]] = SimpleQueue()
 
     def connect(self):
         raw = socket.create_connection((self.host, self.port), timeout=20)
@@ -51,6 +55,8 @@ class IRCClient:
         self._last_activity = time.time()
         self._nick_tries = 0
         self._join_after = None
+        self._join_retry_count = 0
+        self._outbox: SimpleQueue[tuple[str, str]] = SimpleQueue()
         self.nick = self.base_nick
         if self.password:
             self._send(f"PASS {self.password}")
@@ -62,7 +68,10 @@ class IRCClient:
             return
         data = (line + "\r\n").encode("utf-8", errors="replace")
         self.sock.sendall(data)
-        logger.debug(">> %s", line)
+        if line.upper().startswith("PASS "):
+            logger.debug(">> PASS ***")
+        else:
+            logger.debug(">> %s", line)
 
     def send_privmsg(self, target: str, text: str):
         # jedna linia PRIVMSG
@@ -116,6 +125,7 @@ class IRCClient:
         if " PRIVMSG " not in line:
             # auto-join po 001 (z opóźnieniem, bo niektóre sieci wymagają odczekania)
             if " 001 " in line:
+                self._join_retry_count = 0
                 self._join_after = time.time() + 16
             # nick in use
             if " 433 " in line:
@@ -140,6 +150,17 @@ class IRCClient:
             if " 421 " in line and "JOIN" in line.upper():
                 logger.warning("JOIN odrzucony (421), ponawiam za 20s")
                 self._join_after = time.time() + 20
+            # potwierdzenie JOIN
+            if " 366 " in line:
+                try:
+                    parts = line.split()
+                    ch = parts[3] if len(parts) > 3 else "?"
+                    logger.info("Potwierdzony JOIN %s", ch)
+                    owners = getattr(config, "OWNER_NICKS", []) or []
+                    if owners:
+                        self.send_notice(owners[0], f"JOIN OK: {ch}")
+                except Exception:
+                    pass
             # błędy JOIN (ban/invite/key/full/no such channel/too many) - usuń kanał ze stanu
             if any(code in line for code in (" 471 ", " 473 ", " 474 ", " 475 ", " 403 ", " 405 ")):
                 try:
@@ -210,7 +231,6 @@ class IRCClient:
         out_target = target_override or reply_to
         for r in replies[: config.MAX_REPLY_LINES]:
             self.send_privmsg(out_target, r)
-            time.sleep(self._send_delay)
 
         for action in actions:
             try:
@@ -243,6 +263,18 @@ class IRCClient:
                 if not target.startswith("#"):
                     target = "#" + target
                 self.send_privmsg(target, text)
+        elif atype == "wiki":
+            target = (action.get("target") or "").strip()
+            term = (action.get("term") or "").strip()
+            if target and term:
+                def _run():
+                    try:
+                        from plugins.wiki import cmd_wiki
+                        res = cmd_wiki(term)
+                    except Exception:
+                        res = f"Błąd wiki: {term}"
+                    self._outbox.put((target, res))
+                threading.Thread(target=_run, daemon=True).start()
         elif atype == "quit":
             msg = action.get("message", "pa")
             self.running = False
@@ -267,6 +299,13 @@ class IRCClient:
                     if self._join_after and time.time() >= self._join_after:
                         self._join_after = None
                         self.join_channels()
+                    # wysyłka wyników z wątków (np. wiki)
+                    try:
+                        while True:
+                            target, text = self._outbox.get_nowait()
+                            self.send_privmsg(target, text)
+                    except Empty:
+                        pass
                     try:
                         self.sock.settimeout(5)
                         chunk = self.sock.recv(4096)
@@ -274,6 +313,12 @@ class IRCClient:
                         if self._join_after and time.time() >= self._join_after:
                             self._join_after = None
                             self.join_channels()
+                        try:
+                            while True:
+                                target, text = self._outbox.get_nowait()
+                                self.send_privmsg(target, text)
+                        except Empty:
+                            pass
                         if time.time() - self._last_activity > self.ping_timeout:
                             raise TimeoutError("Brak aktywności serwera (PING timeout)")
                         continue

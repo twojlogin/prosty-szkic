@@ -6,29 +6,41 @@ from typing import Any
 
 import config
 
+_cache: dict | None = None
+
 
 def _default_data() -> dict:
     return {"seen": {}, "tells": {}}
 
 
 def load_data() -> dict:
+    global _cache
+    if _cache is not None:
+        return _cache
     path = Path(config.DATA_FILE)
     if not path.exists():
-        return _default_data()
+        _cache = _default_data()
+        return _cache
     try:
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
         if not isinstance(data, dict):
-            return _default_data()
+            _cache = _default_data()
+            return _cache
         data.setdefault("seen", {})
         data.setdefault("tells", {})
-        return data
+        _cache = data
+        return _cache
     except Exception:
-        return _default_data()
+        _cache = _default_data()
+        return _cache
 
 
 def save_data(data: dict) -> None:
+    global _cache
+    _cache = data
     path = Path(config.DATA_FILE)
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
@@ -39,12 +51,17 @@ def record_seen(nick: str, channel: str, text: str) -> None:
     if not nick:
         return
     data = load_data()
-    data["seen"][nick.lower()] = {
+    seen = data.setdefault("seen", {})
+    seen[(nick or "").lower()] = {
         "nick": nick,
         "channel": channel,
         "text": (text or "")[:300],
         "ts": int(time.time()),
     }
+    # limit rozmiaru
+    if len(seen) > 2000:
+        for k in list(seen.keys())[: len(seen) - 2000]:
+            seen.pop(k, None)
     save_data(data)
 
 

@@ -6,6 +6,11 @@ mkdir -p .run logs
 PIDFILE=".run/irc-szkic.pid"
 LOGFILE="logs/irc-szkic.log"
 
+# prosta rotacja logu (max ~1MB)
+if [ -f "$LOGFILE" ] && [ "$(wc -c < "$LOGFILE")" -gt 1048576 ]; then
+  mv "$LOGFILE" "$LOGFILE.1"
+fi
+
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   echo "[start] Już działa (pid=$(cat "$PIDFILE"))."
   echo "[start] Ostatnie logi:"

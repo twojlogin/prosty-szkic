@@ -18,7 +18,7 @@ def _shorten(text: str, max_sentences: int = 2, max_chars: int = 350) -> str:
 def _fetch_summary(lang: str, term: str) -> str | None:
     url = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{quote(term.replace(' ', '_'))}"
     headers = {"User-Agent": "CzadBot/1.0 (IRC bot; kontakt: lokalny)"}
-    r = requests.get(url, timeout=8, headers=headers)
+    r = requests.get(url, timeout=5, headers=headers)
     if r.status_code != 200:
         return None
     data = r.json()

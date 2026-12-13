@@ -108,7 +108,7 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
     if cmd in ("help", "pomoc", "komendy"):
         replies.append("Komendy: !help !about !time !uptime !wiki <hasło> !ask <pytanie> !seen <nick> !tell <nick> <msg> !policja")
         if is_owner(nick):
-            replies.append("Admin: !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
+            replies.append("Admin: !status | !say <tekst> | !join <#kanal> | !part [#kanal] | !quit [powód]")
         return {"replies": _limit_lines(replies), "actions": actions, "reply_to": nick}
 
 
@@ -128,13 +128,28 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
         replies.append(f"uptime: {h}h {m}m {s_}s")
         return {"replies": _limit_lines(replies), "actions": actions}
 
+    if cmd == "status":
+        if not is_owner(nick):
+            replies.append("Brak uprawnień (OWNER_NICKS).")
+            return {"replies": _limit_lines(replies), "actions": actions}
+        sec = int(time.time() - _started_at)
+        h, rem = divmod(sec, 3600)
+        m, s_ = divmod(rem, 60)
+        chans = ", ".join(getattr(config, "IRC_CHANNELS", []) or []) or "(brak)"
+        replies.append(f"nick: {getattr(config,'IRC_NICK','?')} | serwer: {getattr(config,'IRC_SERVER','?')}:{getattr(config,'IRC_PORT','?')} | kanały(cfg): {chans} | uptime: {h}h {m}m {s_}s")
+        return {"replies": _limit_lines(replies), "actions": actions, "reply_to": nick}
+
     if cmd in ("policja", "1312"):
         replies.append("chuj w dupe policji")
         return {"replies": _limit_lines(replies), "actions": actions}
 
     if cmd in ("wiki", "wikipedia"):
-        replies.append(cmd_wiki(arg))
-        return {"replies": _limit_lines(replies), "actions": actions}
+        if not arg:
+            replies.append("Użycie: !wiki <hasło>")
+            return {"replies": _limit_lines(replies), "actions": actions}
+        reply_to = channel if (channel or "").startswith("#") else nick
+        actions.append({"type": "wiki", "target": reply_to, "term": arg})
+        return {"replies": [], "actions": actions}
 
     if cmd in ("ask", "asystent"):
         if not arg:
@@ -206,6 +221,9 @@ def handle_message(prefix: str, message: str, nick: str, channel: str) -> dict:
         if cmd == "part":
             ch = arg.split()[0] if arg else channel
             if not ch.startswith("#"):
+                if not arg and not channel.startswith("#"):
+                    replies.append("Użycie: !part <#kanal>")
+                    return {"replies": _limit_lines(replies), "actions": actions}
                 ch = "#" + ch
             actions.append({"type": "part", "channel": ch, "message": "pa"})
             replies.append(f"OK, wychodzę z {ch}")
